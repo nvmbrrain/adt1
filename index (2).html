@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ADT 0.1 · Anti Dry Texter</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%233446d8%22/%3E%3Cpath%20d%3D%22M12%2014h40a6%206%200%200%201%206%206v20a6%206%200%200%201-6%206H34l-10%209v-9H12a6%206%200%200%201-6-6V20a6%206%200%200%201%206-6z%22%20fill%3D%22%23fff%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2237%22%20text-anchor%3D%22middle%22%20font-family%3D%22Bricolage%20Grotesque%2Csystem-ui%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2217%22%20fill%3D%22%233446d8%22%3EADT%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{--ink:#1b1f3b;--paper:#f3f4fa;--card:#fff;--blue:#3446d8;--soft:#e3e6f7;--line:#d5d9ee;--mute:#5c6286}
+@media(prefers-color-scheme:dark){:root{--ink:#eceefb;--paper:#141730;--card:#1e2243;--blue:#8c9bff;--soft:#2a2f5a;--line:#343a6b;--mute:#a3a9d1}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font:700 32px/1.1 'Bricolage Grotesque',system-ui,sans-serif;margin:8px 0 6px}
+h2{font:700 19px 'Bricolage Grotesque',system-ui,sans-serif;margin:28px 0 10px}
+p.sub{margin:0 0 18px;color:var(--mute)}
+.seg{display:flex;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:none;color:var(--ink);font:600 16px Figtree,system-ui;padding:11px;border-radius:11px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+textarea{width:100%;margin-top:14px;min-height:96px;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;resize:vertical}
+.go{margin-top:10px;width:100%;border:0;background:var(--blue);color:#fff;font:600 17px Figtree,system-ui;padding:14px;border-radius:14px;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tag{font-size:14px;color:var(--mute);margin:18px 0 4px}
+.r{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;display:flex;gap:12px;align-items:flex-start;border-left:5px solid var(--blue)}
+.r.fun{border-left-color:#e9a23b}.r.deep{border-left-color:#2fa37c}
+.r div{flex:1}.r b{display:block;font-size:14px;color:var(--mute);font-weight:600}
+.cp{border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:10px;padding:6px 12px;font:600 14px Figtree,system-ui;cursor:pointer}
+.more{border:1.5px solid var(--blue);background:none;color:var(--blue);font:600 15px Figtree,system-ui;padding:10px 16px;border-radius:12px;cursor:pointer;margin-top:4px}
+ul{margin:0;padding-left:20px}li{margin:6px 0}
+.chips{display:flex;flex-direction:column;gap:8px}
+.chips button{text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 14px;font:inherit;cursor:pointer}
+.sel{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.sel label{flex:1 1 140px;font-size:14px;color:var(--mute)}select{display:block;width:100%;margin-top:4px;padding:11px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:16px Figtree,system-ui}
+#prev{min-height:56px}.chk{display:block;margin-top:10px;font-size:14px;color:var(--mute)}.th{background:var(--soft);border-radius:12px;padding:8px 12px;margin-top:16px;font-size:15px}.th p{margin:4px 0}details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}summary{font-weight:600;cursor:pointer}
+.splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--paper);transition:opacity .25s}.splash.out{opacity:0;pointer-events:none}.splash svg{width:min(96vw,600px);height:auto;animation:pop .45s ease-out both}@keyframes pop{0%{transform:scale(.2) rotate(-14deg);opacity:0}60%{transform:scale(1.08) rotate(3deg)}100%{transform:scale(1) rotate(0);opacity:1}}@media(prefers-reduced-motion:reduce){.splash svg{animation:none}}.splash b{font:700 36px/1 'Bricolage Grotesque',system-ui,sans-serif}.splash small{color:var(--mute)}
+h1{display:flex;align-items:center;gap:10px}h1 svg{width:40px;height:40px;flex:none}h1 .v{font-size:15px;color:var(--mute);font-weight:500}
+footer{text-align:center;padding:20px 16px calc(28px + env(safe-area-inset-bottom,0px));font-size:14px;color:var(--mute)}footer a{color:var(--blue);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:8px}footer svg{width:22px;height:22px}
+.note{font-size:14px;color:var(--mute);margin-top:30px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="adt" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#3446d8"/><path d="M12 14h40a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H34l-10 9v-9H12a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6z" fill="#fff"/><text x="32" y="37" text-anchor="middle" font-family="Bricolage Grotesque,system-ui,sans-serif" font-weight="700" font-size="17" fill="#3446d8">ADT</text></symbol></svg>
+<div class="splash" id="splash" aria-hidden="true"><svg viewBox="0 0 240 240" aria-hidden="true"><polygon points="228,118 181,136 221,173 174,164 190,212 145,178 136,246 115,185 72,242 81,176 38,186 60,149 17,149 45,121 2,95 60,88 41,50 81,68 81,11 110,49 133,8 148,52 186,19 177,70 220,70 182,108" fill="#e8312f"/><polygon points="231,119 180,134 217,170 164,166 166,207 135,182 119,223 100,187 66,214 76,168 17,178 63,133 11,121 60,107 38,76 71,75 69,38 102,54 116,18 138,54 180,23 162,76 219,61 175,108" fill="#ff8a1f" transform="rotate(7 120 120)"/><polygon points="207,117 174,134 193,168 158,160 160,204 126,178 106,213 98,166 53,191 69,150 34,146 63,122 38,100 75,93 64,58 96,74 104,32 126,60 156,43 155,78 191,73 180,105" fill="#ffd21f" stroke="#1b1f3b" stroke-width="3" stroke-linejoin="round"/><g font-family="Bricolage Grotesque,Impact,system-ui,sans-serif" font-weight="700" text-anchor="middle" transform="rotate(-6 120 120)"><text x="124" y="124" font-size="74" fill="#e8312f">ADT</text><text x="120" y="120" font-size="74" fill="#1b1f3b">ADT</text><text x="123" y="164" font-size="36" fill="#e8312f">0.1</text><text x="120" y="161" font-size="36" fill="#1b1f3b">0.1</text></g></svg><small>Anti Dry Texter</small></div>
+<script>setTimeout(function(){var e=document.getElementById("splash");e.className+=" out";setTimeout(function(){e.remove()},300)},2000)</script>
+<main>
+<h1><svg role="img" aria-label="ADT logo"><use href="#adt"/></svg><span>ADT <span class="v">0.1</span></span></h1>
+<p class="sub">Made for ages 16–22. Paste what they said (and what you said before, if you want). Get three ways to reply, plus your next move.</p>
+
+<div class="seg" role="group" aria-label="Friend type">
+  <button id="bm" aria-pressed="true">Male friend</button>
+  <button id="bf" aria-pressed="false">Female friend</button>
+</div>
+
+<div class="sel"><label>They are your<select id="rel"></select></label><label>Their age<select id="age"><option value="s">Same as me</option><option value="o">A bit older (up to 22)</option><option value="y">A bit younger (16+)</option></select></label><label>How you know them<select id="ch"><option value="i">In real life</option><option value="o">Online only or far away</option></select></label></div>
+<textarea id="prev" placeholder="Optional: what you said before, like “wyd tonight?”"></textarea>
+<label class="chk"><input type="checkbox" id="txt" checked> texting style (lowercase, no periods)</label>
+<textarea id="in" placeholder="Type or paste what they said, like “what are you up to?”"></textarea>
+<button class="go" id="go">Get replies</button>
+
+<div id="out" aria-live="polite"></div>
+
+<h2>Ways to start a chat</h2>
+<div class="chips" id="starters"></div>
+
+<h2>Meme and music starters</h2>
+<div class="chips" id="ms"></div>
+
+<h2>Skip a sensitive topic</h2>
+<div class="chips" id="skip"></div>
+
+<h2>Playbooks and cheat sheets</h2>
+<div id="pb"></div>
+
+<h2>Keep it smooth</h2>
+<ul id="tips"></ul>
+
+<p class="note">Built-in library: <span id="cnt"></span> possible replies, mixing <span id="scn"></span> situations, <span id="rn"></span> relationship types, male and female styles, three age settings, and in-person or online-only. Pick the one that sounds like you and change the words so it feels natural.</p>
+</main>
+<footer><a href="https://www.instagram.com/nvmbrrain/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#adt"/></svg>© Abdullah Bin Dulal</a></footer>
+
+<script>
+// Each entry: [name, regex, then 6 groups of options split by "|":
+// male safe, male playful, male deeper, female safe, female playful, female deeper]
+var L=[
+["a greeting",/^\s*(hi+|hey+|hello|yo|sup|salam|assalam\w*)\b/i,
+"Hey! Good to hear from you. How’s your day going?|Yo, what’s up? How’s everything?",
+"Look who showed up. What did I do to deserve this?|Well well, my favorite human. What’s the plan today?",
+"Hey, been a minute. What’s been the best part of your week?|Hey! Was just about to text you. What’s new?",
+"Hey! How’s your day been?|Hi! Good to hear from you. How are you doing?",
+"Hey you! Perfect timing, I needed a good distraction. What’s up?|Hi! Your message just made my day a bit better.",
+"Hi! How are you really doing lately, not just the usual “fine”?|Hey, it’s been a bit. What’s been on your mind this week?"],
+["how are you",/how are you|how r u|how('s| is) it going|how have you been|hbu|and you\??$|what about you/i,
+"Pretty good, thanks! Been a busy week though. How about you?|Doing well! Can’t complain. What about you?",
+"Surviving on snacks and optimism. You?|Living the dream, mostly. How are you holding up?",
+"Honestly pretty good, I’ve been trying to get out more. How have you been lately?|Good! Been thinking a lot about what I want this year. You?",
+"I’m good, thanks for asking! How are you?|Doing well! How’s your week been?",
+"Better now that you asked! How are you doing?|Pretty good, running on coffee. What about you?",
+"I’m good, a bit tired but happy. How are you really?|Doing well, thanks. What’s been the highlight of your week?"],
+["what are you doing",/what('?s| are you| r u)? ?(up|doing)|wyd|wbu|what you up to/i,
+"Not much, just relaxing. You?|Just finished some stuff. What are you up to?",
+"Planning world domination, but it’s on hold. What about you?|Professional couch sitter. You?",
+"Just winding down and thinking about the weekend. Any plans?|Working on a few things. What’s keeping you busy?",
+"Not much, just chilling. What about you?|Just getting things done. What are you up to?",
+"Currently losing a fight with my to-do list. You?|Nothing exciting, so you’re saving me. What’s up?",
+"Just taking it easy and thinking about what to do this weekend. Any ideas?|Reading and relaxing. What do you do to unwind?"],
+["feeling bored",/bored|nothing to do|so dull/i,
+"Same here. Want to do something? Could grab food or play something.|Ha, same. Any shows or games you’d recommend?",
+"Bored? Challenge accepted. Rate your last three meals, go.|Quick, name a random skill you wish you had.",
+"What would you do if you had a free day with no limits?|Let’s fix it. What’s something you’ve been wanting to try?",
+"Aw, same sometimes. Want to chat or find something to do?|What do you usually do when you’re bored?",
+"Boredom attack! Want to play a quick game of this or that?|Okay, entertainment time. Best show you watched recently?",
+"Boredom is just a sign you need something new. What’s on your wish list?|Let’s brainstorm. What’s something you’ve always wanted to learn?"],
+["feeling down",/\b(sad|upset|lonely|cry(ing)?|hurt|bad day|depressed|anxious|not okay|miserable)\b/i,
+"Sorry you’re going through that. Want to talk about it?|That sounds rough. I’m here if you want to vent.",
+"That sucks. Want a distraction or just someone to listen?|Rough day? I’m here. Talk, or something dumb to cheer you up?",
+"I’m really sorry. What’s weighing on you the most right now?|Thanks for telling me. How long have you been feeling like this?",
+"I’m sorry you’re dealing with that. Do you want to talk about it?|That sounds hard. I’m here for you.",
+"Sending a big virtual hug. Want to vent or want a distraction?|That’s a lot. I’m listening. What happened?",
+"Thank you for trusting me with this. What do you need most right now?|I’m really sorry. How can I support you, listening or helping?"],
+["a long day",/tired|exhausted|stress|busy day|rough|long day|overwhelm|burn(ed|t) out/i,
+"That sounds like a lot. Hope you can rest soon.|Long day? Anything I can do to help?",
+"You’ve earned a nap and snacks. In that order.|Mode: survival. What helps you recharge?",
+"What’s been draining you most lately? I’m happy to listen.|Do you get enough time just for yourself?",
+"That sounds exhausting. Hope you get some rest.|Take a breather! What’s been so busy?",
+"Go be kind to yourself tonight. Tea, blanket, nothing else.|Ugh, tell me everything, or I’ll distract you. Your choice.",
+"You’ve been carrying a lot. What would make this week lighter?|Want to talk through what’s stressing you, or just vent?"],
+["good news",/passed|got the job|promotion|\bwon\b|good news|so happy|finally|got in\b|excited to tell/i,
+"That’s awesome, congrats! You earned it.|Great news! How are you feeling?",
+"Legend! Okay, so when are we celebrating?|No way, that’s huge! Drinks are on you.",
+"Congrats! You worked hard for this. What did it take to get here?|That’s amazing. What’s next for you?",
+"Congratulations! I’m so happy for you!|That’s wonderful news. You deserve it.",
+"Stop it, that’s amazing! We have to celebrate!|Yay!! Tell me everything, from the start.",
+"I’m so proud of you. How does it feel?|You’ve been working toward this. What are you most excited about?"],
+["a compliment",/you('re| are) (so |really )?(nice|funny|smart|awesome|great|cool|sweet|kind|amazing)|love your|proud of you|looking good|good job/i,
+"Thanks, that means a lot. You’re pretty great too.|Appreciate it! That made my day.",
+"Careful, my ego doesn’t need help. Thanks though.|I know, I know. Kidding, thank you!",
+"Thank you, honestly. That really means something coming from you.|That’s kind of you to say. What made you think of it?",
+"Thank you, that’s really kind of you!|Aw thanks, that made my day.",
+"Stop, you’re making me blush. Thank you!|Okay, you win the nicest person award today.",
+"That means a lot to me. You always make people feel good.|Thank you. I really value you as a friend."],
+["thanks",/thanks|thank you|thx|appreciate it|ty\b/i,
+"No problem at all, happy to help.|Anytime!",
+"Don’t mention it. Seriously, don’t. I have a reputation.|You owe me one snack. Deal?",
+"Of course. You’d do the same for me. How are things going now?|Glad I could help. Let me know how it turns out.",
+"You’re welcome! Glad I could help.|Anytime, just ask.",
+"Always! That’s what friends are for.|You’re welcome! You’d do the same for me.",
+"Of course. I care about you. Let me know how it goes.|Anytime. I’m always around if you need me."],
+["an apology",/sorry|my bad|forgive me|didn’t mean/i,
+"No worries at all, it’s fine.|All good, don’t stress about it.",
+"You’re forgiven. This time. 😄|No problem. Let’s pretend it never happened.",
+"Thanks for saying that. It means a lot. Let’s move on.|I appreciate the honesty. Is everything okay with you?",
+"No worries, it’s okay. Thanks for telling me.|It’s fine, don’t worry about it.",
+"You’re good! Thanks for saying so.|Apology accepted, no stress.",
+"I appreciate you saying that. Honestly, we’re good.|Thank you. I know you didn’t mean it, and we’re okay."],
+["a hangout invite",/wanna|want to|let’s|let's|lets |are you free|hang ?out|meet up|come over|grab (a|some)|get together|any plans/i,
+"Sounds good. What time works for you?|I’m in. Where were you thinking?",
+"Yes, I’m in. You pick the place, I’ll pretend to be spontaneous.|Say less. Time and place?",
+"I’d love that. Haven’t caught up properly in a while.|Count me in. What made you think of it?",
+"That sounds nice! When were you thinking?|I’d love to. What day works best?",
+"Yes please! You pick the place, I’ll bring the good vibes.|Ooh, I’m in. Where are we going?",
+"I’d really like that. It’s been too long. When are you free?|Yes! I’ve missed hanging out. What do you feel like doing?"],
+["missing each other",/miss you|missed you|haven’t (talked|seen)|been a while|long time|where (have|were) you/i,
+"Yeah, it’s been a while. We should catch up soon.|Same here! How have things been?",
+"Missed me? Of course you did. I’m great company.|Been busy being awesome. What did I miss?",
+"I’ve missed you too. Let’s actually plan something this week.|Honestly, I’ve been wanting to catch up. What’s changed?",
+"Aw, I’ve missed you too! How have you been?|Same here! Let’s catch up soon.",
+"Missed you too! Update me on everything.|Ahh, same! Call me later?",
+"I’ve missed you too, more than I said. Let’s fix that soon.|It means a lot to hear that. How are you really doing?"],
+["a laugh",/haha|hehe|lol|lmao|rofl|😂|🤣/i,
+"Glad you liked it. What’s the funniest thing from your week?|Ha, same here.",
+"I’m basically a comedian. Tickets are free, tips welcome.|Wait until you hear the next one.",
+"Good to hear you laughing. You deserve more of it. What else is new?|Ha! What’s the funniest thing that happened to you lately?",
+"Haha, glad that made you laugh! What’s making you smile lately?|Happy to hear it!",
+"I’ll be here all week, tip your waiter. What else is going on?|Okay your laugh is contagious, I can feel it through the text.",
+"I love making you laugh. What’s been the best part of your week?|Laughing is the best. What do you do for fun lately?"],
+["food talk",/\b(eat|food|dinner|lunch|breakfast|hungry|pizza|burger|biryani|coffee|tea|restaurant|cook(ing)?)\b/i,
+"Nice. What’s your favorite thing to order?|Good choice. Any place you’d recommend?",
+"Now you’re speaking my language. Feed me.|Pineapple on pizza: yes or no? Choose wisely.",
+"Food is a good way to know someone. What did you grow up eating?|What’s the best meal you’ve ever had, and who were you with?",
+"That sounds good! What’s your favorite food?|Mmm, any good places you recommend?",
+"Okay now I’m hungry. What’s your comfort food?|Food talk is my favorite talk. What should I try next?",
+"Do you like cooking, or just eating? I’d love to try your favorite dish.|What’s a dish that reminds you of home?"],
+["a request for advice",/advice|what should i|what do you think|help me (decide|choose)|opinion|should i /i,
+"I’d go with what feels right to you. What are the options?|Happy to help. What are you thinking?",
+"Bold move, I like it. Walk me through both options.|Let’s settle this. What’s the worst that could happen?",
+"Honestly, what does your gut say? I’ll back you whichever way you go.|What matters most to you here? That might make it clearer.",
+"I’d be happy to help. What are you leaning toward?|Tell me more, I’d like to understand first.",
+"Ooh, big decision. What are your pros and cons?|I’m here for this. What’s your gut saying?",
+"I’m glad you asked me. What would you tell a friend in your place?|What are you most afraid of getting wrong? That might help you decide."],
+["a goodbye",/good ?night|\bgn\b|going to bed|going to sleep|talk (later|tomorrow)|ttyl|\bbye\b|gotta go|see you/i,
+"Good night, talk soon!|Alright, catch you later!",
+"Sleep well, don’t let the bed bugs win.|Later! Same time tomorrow?",
+"Thanks for the chat, I really enjoyed it. Sleep well.|Good talking to you. Let’s continue tomorrow.",
+"Good night! Sleep well.|Talk to you later! Take care.",
+"Sweet dreams! Let’s pick this up tomorrow.|Okay, go rest. Message me when you wake up!",
+"Thank you for tonight. I really enjoyed talking to you. Sleep well.|Good night. I’m glad we talked. Let’s catch up again soon."],
+["a question about you",/tell me about|what do you like|your hobbies|favou?rite|what are you into|do you like/i,
+"Good question. I like music and trying new food. You?|I’m into a few things. Mostly sports and games. What about you?",
+"Plot twist: I’m more interesting than I look. Guess my hobby.|Long list. Ask me the right question and I’ll tell you.",
+"I’m really into learning new things lately. What are you into?|Those are my favorites, but I’m curious what yours are. Why those?",
+"I like music and spending time with friends. What about you?|I enjoy reading and trying new places. You?",
+"I’m a sucker for good music and great snacks. You?|Guess one thing I love. First try only.",
+"I love moments when I really connect with someone. What about you?|Good question. What would you say defines you?"],
+["something else",/./,
+"Thanks for sharing that. Tell me more about it.|That’s interesting. What made you think of it?",
+"Okay, now I need the full story. Go on.|Wait, hold on, back up. What happened?",
+"That’s really interesting. How do you feel about it?|I’d like to hear more. What matters most to you about it?",
+"Thanks for telling me. How did that go?|That’s interesting! What happened next?",
+"Wait, what? Tell me everything!|Okay, I’m hooked. Keep going.",
+"I appreciate you telling me. How are you feeling about it?|That sounds important to you. What’s the story behind it?"]
+];
+
+// Short entries: [name, regex, safe, playful, deeper] (same for male and female)
+L.unshift(
+["a request for photos",/send (me )?(a |some )?(pic|pics|photo|photos|selfie|selfies)|show me (a )?(pic|photo)|your (pic|photo)s?\b/i,"I’d rather not send photos right now. Let’s keep chatting though.","My camera roll is staying private, but my words are free.","I’m not comfortable sharing photos yet. I need to know someone well first, and I’d like you to respect that."],
+["a location question",/where are you\b|share (your )?location|send (your )?location|where do you stay/i,"I’d rather not share my exact location. I can tell you the general area.","Top secret. I’m somewhere with good snacks.","I keep my location private until I know someone well. It’s about safety, nothing personal."],
+["an inappropriate request",/\b(sex|nsfw|horny|naked|nudes?)\b|hook ?up|kiss me/i,"I’m not comfortable with that. Please keep it respectful.","Nope, hard no. Let’s change the subject.","I’m not okay with that, and I’d like you to stop. If it continues, I’ll end this chat."],
+["a personal-info question",/how old are you|your age\b|your address|which (city|school|college|company|area)|phone number|snap(chat)?\b|insta(gram)?\b|whatsapp/i,"I’d rather share that once we know each other better. What about you, what do you do?","Nice try, detective. Ask me about my favorite food instead.","I keep personal details private until I trust someone. It’s nothing personal, I hope that’s okay."],
+["a relationship-status question",/girlfriend|boyfriend|relationship status|are you single|you single|seeing (anyone|someone)|are you married|dating (anyone|someone)|why (are you )?single/i,"I’d rather not get into my love life right now. How’s life with you?","My love life is a secret mission. Classified. Next question?","I’d like to keep that private for now. I’m happy to talk about it once we’re closer."],
+["a money question",/salary|how much (do you|did you|you) (make|earn|pay|spend)|\bincome\b|can you (lend|loan)|\blend me\b|\bborrow\b|send (me )?money|\bloan\b/i,"I keep money matters private. Hope you understand.","My wallet and I are in a private relationship. Let’s talk about something else.","I don’t lend or discuss money, especially with people I’m still getting to know. I hope that’s okay between us."],
+["politics or religion",/politic|\bvote\b|election|religio|\bpray\b|church|mosque|temple|atheist|\bgod\b/i,"That’s a big topic and everyone sees it differently. I’d rather keep our chats light. What are you doing this weekend?","That’s a conversation for a long dinner, not a text. What’s your comfort food?","I respect that it matters to you. I’d rather not debate it, but I’m happy to hear why it matters to you without arguing."],
+["a question about your past",/\bex\b|past relationship|broke up|breakup|cheat(ed|ing)?|why did you leave/i,"That’s in the past and I’d rather not go back there. What are you looking forward to?","Old chapter, closed. Let’s write a better one. Favorite movie?","It’s personal, so I’d rather not talk about it yet. I’ll tell you when I’m ready."],
+["a family question",/your (parents|family|dad|mom|mother|father)|family (problem|issue)|therapy|therapist/i,"I’d rather keep family stuff private. How’s your family doing?","Family stories need popcorn. Maybe another day. Best holiday memory?","That’s a private topic for me right now. Thanks for understanding."]);
+L.splice(L.length-1,0,
+["a confession of feelings",/i like you|i love you|crush on you|be mine|go out with me|date me|will you (date|go out)|have feelings for you|i['’]m into you/i,"Thank you for telling me, that took courage. I need some time to think about it.","Okay, I did not expect that. Let me process, then we’ll talk.","I like you too. I’d love to see where this goes.|I appreciate your honesty. I see you as a friend, and I don’t want to lose that."],
+["a “what are we” question",/what are we\b|where is this going|what do you want from (me|this)|what are you looking for|are we (together|official|dating)|define (us|this)/i,"Good question. I’m enjoying getting to know you, and I want to be honest about it.","We’re at least great friends with great chemistry. Let’s see where it goes.","I like you and I want to talk about it properly. Can we do that in person or on a call?"],
+["a serious opener",/can i ask you something|i need to tell you|we need to talk|can we talk|there['’]s something i/i,"Of course, I’m listening.|Sure, take your time.","That sounds ominous. Go ahead, I’m ready.","Thank you for trusting me. Whatever it is, I’ll hear you out."],
+["being ignored or a late reply",/ignor|left me on (read|seen)|why (didn['’]t|haven['’]t) you (reply|replied|text|answer)|no reply|ghost/i,"Sorry for the late reply, things got busy. I’m here now.","Plot twist: I’m alive! Sorry for disappearing.","I’m sorry. I didn’t mean to make you feel ignored. You matter to me, and I’ll do better."],
+["an argument",/angry|mad at you|\bfight\b|argu(e|ing|ment)|you always|you never|annoyed with you|hate you|disappointed in you/i,"I hear you. Let’s both calm down and talk it through.","Deep breath, both of us. Snack first, then we sort this out.","I don’t want us to fight. Tell me what hurt you and I’ll listen, then I’d like to share my side."],
+["jealousy or trust",/who (is|was) (she|he|that)|jealous|why (are|were) you (talking|texting)|don['’]t trust/i,"They’re just a friend. I’m happy to explain if it worries you.","Don’t worry, you’re still my favorite notification.","I understand why that bothered you. I value your trust and I’ll be open with you."],
+["a celebration",/birthday|bday|anniversary|\beid\b|christmas|diwali|new year|wedding/i,"Wishing you a wonderful day and a great year ahead!","Happy celebration! Cake is the real reason I’m here.","I’m grateful to have you in my life. Wishing you joy and everything you hope for."],
+["cancelled plans",/can['’]t make it|cancel|postpone|reschedule|something came up|not coming|have to skip/i,"No problem, these things happen. Let’s pick another day.","Fine, but you owe me one dessert.","I was looking forward to it, but you come first. Let’s find a new time that works."],
+["a call request",/call me|can we call|voice (note|message)|video call|facetime|are you (on|online|free now)/i,"Sure, give me a few minutes and I’ll call you.|I’d prefer texting right now. Maybe later today?","A call? Bold. Give me five minutes to look presentable.","I’d like that. Hearing your voice beats texts. What time suits you?"],
+["a favor",/favou?r|can you help|need (your )?help|could you (do|help)|can you (pick|drop)/i,"Sure, what do you need?|Tell me the details and I’ll see what I can do.","Depends on the favor. Is it snacks-related?","I’m happy to help if I can. I’ll be honest about my limits first."],
+["a dry reply",/^\s*(ok|okay|k|hmm+|yeah|yep|yes|no|nope|nothing|nm|idk|fine|cool|nice|sure)\.?\s*$/i,"Got it. Anything fun on your mind today?|Want to switch topics? What are you looking forward to?","Wow, such enthusiasm. Rate your day from 1 to 10.","You seem quiet. Everything okay, or just a low-energy day?"],
+["a good-morning message",/good (morning|afternoon|evening)|\bgm\b/i,"Good morning! Hope you have a great day.|Morning! How did you sleep?","Rise and shine! Coffee first, humans second.","Good morning. I hope today treats you kindly. What are you looking forward to?"],
+["“how was your day”",/how was your (day|week|weekend)|how('s| is) your (day|week)/i,"It was good, busy but fine. How was yours?","Survived, which counts as a win. Yours?","Mixed, honestly, with some good moments. Tell me about yours, I really want to hear."],
+["work or study talk",/\b(work|job|boss|exam|study|class|school|college|university|assignment|interview|homework)\b/i,"How’s it going? Anything stressing you out?|Sounds like a lot. How are you managing?","Adulting is a scam. How are you holding up?","What do you actually enjoy about it, and what would you change?"],
+["movies, music or games",/movie|\bshow\b|series|\bsong\b|music|playlist|\bgame\b|gaming|anime|\bbook\b|netflix|football|cricket|\bmatch\b/i,"Oh nice! What do you like about it?|I’ve been meaning to check that out. Would you recommend it?","Okay, taste check. Defend your pick in one sentence.","I love how stories and music say things we can’t. What does it mean to you?"],
+["travel talk",/travel|\btrip\b|vacation|holiday|\bvisit\b|flight|abroad|\btour\b/i,"Sounds amazing. Where are you going?|Nice! Do you travel a lot?","Pack me in your suitcase. I’m small and quiet.","I love how places change people. What’s the best trip you’ve had?"],
+["weather small talk",/weather|\brain(ing)?\b|\bhot\b|\bcold\b|traffic|snow/i,"Right? It’s been like that all day. Hope you’re staying comfortable.","The weather decided my mood today. What’s yours?","Weather like this makes me reflective. What do you do on days like this?"],
+["something shared",/look at this|check this out|look what|here['’]s a (pic|photo)|i sent you/i,"That’s great, thanks for sharing it.","Okay, that’s actually amazing. Send more.","I love that you thought of me. What does it mean to you?"],
+["“what do you do?”",/what do you do|what('s| is) your (job|work|hobby)|do you work|are you (a )?student/i,"I work in [your field]. It’s busy but I like it. What about you?","Professional overthinker, part-time snack critic. You?","I do [your field], but what I really care about is [your passion]. What drives you?"]);
+var S={m:["Hey, saw something that reminded me of you. What have you been up to?","Quick question: best thing you watched or played recently?","Yo, long time. Free this weekend?","Settle a debate for me: what’s the best food in the world?","Random thought: what’s one thing you want to do this year?","Did you see the match/game yesterday? What did you think?","I need a recommendation. Music, shows, anything. What’s good?","How’s work or study going lately?"],
+f:["Hey! Been thinking about you. How have you been?","Quick question: what’s the best thing you’ve watched or read lately?","Hi! Free for a coffee or a call sometime this week?","Okay, important: tea or coffee? I’m curious.","Random thought: what’s one thing you’re looking forward to?","How’s everything going with your work or studies?","I need a recommendation. Music, shows, places, anything. What’s good?","I saw something that made me laugh and thought of you. Want to hear it?"]};
+var T={m:["Ask open questions (what, how) instead of yes or no ones.","Match their energy: short replies get short replies.","Share something about yourself after you ask something.","Use humor that’s light, never at their expense.","Remember details they mention and bring them up later.","Don’t double or triple text. Give them space to reply.","Be honest. A simple “I’m not sure” is better than a fake answer."],
+f:["Ask open questions (what, how) instead of yes or no ones.","Listen first. Reflect what she said before you give advice.","Share something about yourself after you ask something.","Keep compliments specific and about her personality, not just looks.","Remember details she mentions and bring them up later.","Respect her pace. Don’t double or triple text.","Be honest and respectful. Real beats clever every time."]};
+var g="m",$=function(i){return document.getElementById(i)},n=0;
+// relationship: [label, safe[3], playful[3], deeper[3], care[3], starters[3], tip]
+var RL={
+friend:["Friend",["Always good talking to you.","Let’s catch up properly soon.","Hope your week’s going well."],["Don’t forget I’m the fun one.","This chat beats my to-do list.","Keep the memes coming."],["I’m glad we’re friends.","You can tell me anything, you know that.","Our talks always help me."],["I’m here whenever you need me.","Want me to call you?","You’re not alone in this."],["What’s the best thing that happened to you this week?","Seen anything good lately, a show, game or song?","Want to do something this weekend?"],"Friendships grow through small, regular check-ins."],
+best:["Best friend",["You know I’ve got your back.","Call me later?","Glad you’re my person."],["Our chats are my favorite therapy.","You’re stuck with me, no refunds.","Legendary duo, as usual."],["You really get me, and I’m grateful.","I appreciate you more than I say.","Whatever happens, I’m here."],["Come over, or I’ll come to you.","I’ve got you, always.","Want to talk, or want a distraction?"],["Remember that time we got totally lost? Best memory.","Okay, update time: what’s new with you?","When are we doing a proper catch-up?"],"With close friends, be honest and show up when it counts."],
+new:["New acquaintance",["Nice getting to know you.","Good chatting with you.","Looking forward to talking more."],["So far you’re a great addition to my contacts.","Okay, I like you already. Don’t tell anyone.","First impressions: excellent."],["I enjoy how easy you are to talk to.","I’d like to know you better, if that’s okay.","It’s nice to meet someone with your outlook."],["I’m sorry to hear that. I hope it gets better.","Take your time, no rush.","Thank you for sharing that with me."],["Hi, nice to meet you! How’s your week going?","What do you like doing in your free time?","What brought you to this place or group?"],"With someone new, keep it light, ask about them, and don’t overshare."],
+crush:["Crush",["I like talking to you.","It’s fun chatting with you.","Your messages are the best part of my day."],["Careful, I might start looking forward to your texts.","You’re dangerously easy to talk to.","I blame you for this smile."],["I really enjoy being around you.","You’re different from most people, in a good way.","I’d like to get to know you better."],["I’m here for you, truly.","I care about how you’re doing.","Do you want company, or some space?"],["I saw this and thought of you. What are you up to?","What’s something that always makes you smile?","Want to grab a coffee sometime this week?"],"With a crush: be kind, clear and relaxed. Show interest without pressure, and respect their answer."],
+sit:["Situationship",["I enjoy what we have, and I’d like us to be on the same page.","Let’s keep talking honestly.","Good to hear from you."],["Whatever this is, I’m having fun.","We’re the least defined thing I enjoy.","No labels, plenty of good vibes."],["I’d like to know what you want from this.","I value you, and I want us to be honest with each other.","Can we talk about where this is going?"],["I’m here, label or no label.","Your feelings matter to me.","Let’s talk it through, calmly."],["I’ve been enjoying this. What are you hoping for?","Can we have an honest chat about us this week?","How are you feeling about where we are?"],"Situationships get clearer with honest talk. Say what you want, ask what they want, and notice if the answers match."],
+dating:["Dating",["I had a great time with you.","Looking forward to the next time.","You make this easy."],["I’m officially a fan of your company.","Next date’s on me if you pick the place.","Warning: I’m getting attached."],["I really like where this is going.","I feel comfortable with you.","I’d love to keep getting to know you."],["I’m here for you.","Tell me what you need from me tonight.","I’m thinking of you."],["What was your favorite part of this week?","Want to plan something fun for the weekend?","What’s a place you’d love to visit together?"],"While dating: be consistent, say what you mean, and ask about what matters to them."],
+partner:["Partner / companion",["Love talking to you.","Thinking of you.","You’re my favorite person to talk to."],["You’re stuck with me forever.","I’d choose you again, even on bad days.","Team us, always."],["You mean a lot to me.","I’m grateful for you and everything we share.","I’m with you, whatever comes."],["I’m right here with you.","We’ll get through it together.","Tell me what would help most."],["How was your day, really?","What’s one thing I can do to make your week easier?","Let’s plan something just for us."],"In a relationship, small kind messages and honest talk matter more than big gestures."],
+ex:["Ex",["I wish you well.","Hope things are going well for you.","Thanks for letting me know."],["Glad we can be civil about this.","I’m doing well, thanks. Hope you are too.","Let’s keep this simple and kind."],["I respect what we had, and I’m focused on moving forward.","I want us both to be okay.","I think we both grew from it."],["I’m sorry you’re going through that.","I hope you have good people around you.","Take care of yourself."],["Hi, I hope you’re doing well. Can we settle one practical thing?","Happy birthday! Hope your day is good.","Just checking about the things we still need to sort out."],"With an ex, keep it short, kind and clear. Don’t reopen old fights."],
+work:["Coworker / classmate",["Thanks for the update.","Happy to help.","Let me know what works for you."],["We make a good team.","Coffee after this meeting?","Let’s make this project look easy."],["I appreciate working with you.","Let me know if I can support you more.","Your input really helps."],["I hope things ease up soon.","Let me know if I can take something off your plate.","Take the time you need."],["How’s your week going so far?","Do you have a minute for a quick question?","Want to grab lunch sometime?"],"Keep it friendly and professional, and be clear about time and tasks."],
+online:["Online / long-distance friend",["Great to hear from you.","Let’s make time for a call soon.","Distance doesn’t change anything."],["Time zones are our enemy, but we’ll win.","Virtual hug delivered.","Our chats make my day."],["I’m glad we found each other.","Even from far away, you matter to me.","I value how real we are with each other."],["I wish I could be there. I’m here in every way I can.","Want to call, even for a few minutes?","I’m thinking of you."],["What time is it there? How’s your day?","Want to play or watch something together online?","Tell me one thing from your day I should know."],"Far away: schedule calls, share small daily things, and be patient with delays."],
+family:["Family member",["Love you, take care.","Let me know if you need anything.","Say hi to everyone."],["Still your favorite, obviously.","Family group chat has nothing on this.","I’ll bring snacks."],["I’m grateful for you.","Family means a lot to me.","You can always count on me."],["I’m here for you.","Let’s talk when you’re ready.","I’ll call you soon."],["How’s everyone at home?","Can I call you this evening?","What are we doing for the next gathering?"],"With family: patience, respect and regular check-ins go a long way."]};
+var RM={crush:1,sit:1,dating:1,partner:1};
+RL.first=["First time talking",["Nice to meet you!","Thanks for reaching out, good to talk.","Happy to chat."],["First impressions: you’re already interesting.","This is the part where we both pretend to be calm.","Hi, I’m the friendly one."],["I like talking to someone new with an open mind.","I’m curious about you. What’s your story?","I appreciate that you started this."],["No rush, take your time.","Thank you for opening up so quickly.","I’m listening."],["Hi! I’m [your name]. I saw you [in the group / at the event / in the comments]. How’s your day?","Hey, I liked your [post / comment / idea]. What got you into it?","Hi! We haven’t talked before, but I wanted to say hello. What do you enjoy doing?","Hello! A friend mentioned you. Nice to finally say hi.","Hey! Quick question about [shared interest]: what would you recommend?","Hi, no pressure, I just think your [style / work / story] is interesting."],"First message: be short and specific, mention something you share, ask one easy question, and don’t send walls of text."];
+var CH={i:["we can talk it out irl too.","see you soon.","let’s link up fr."],o:["we can hop on a call if that’s easier.","texting is cool but a video call would be fun sometime.","time zones permitting, I’m around."]};
+var CHS={i:["Want to grab a coffee or take a walk sometime?","Good to see you around. How’s everything?"],o:["Want to hop on a quick call or video chat?","What time is it there? Is it a good time to talk?"]};
+var CHT={i:"In person: a smile, eye contact and a relaxed tone carry most of the conversation.",o:"Online only: confirm who they are, never send money, never share your address or passwords, use video before meeting, and meet in public with a friend informed."};
+
+var G=[[/\bThank you\b/g,"thanks"],[/Hope you understand\./g,"hope that’s cool."],[/Good morning!?/g,"gm!"],[/Wishing you a wonderful day and a great year ahead!/g,"happy bday!! hope it’s a W day"],[/\bwonderful\b/g,"amazing"],[/\bHonestly,? /gi,"ngl "],[/\bOf course, /g,"ofc "],[/\bSure, /g,"yeah, "],[/\bOkay\b/g,"ok"],[/\bCongratulations\b/g,"congrats"],[/\bhappy to help\b/gi,"got you"],[/\bcomfortable\b/g,"comfy"],[/\bfavorite\b/g,"fav"],[/I’m sorry you’re going through that/g,"that sucks, I’m sorry"],[/Please keep it respectful/g,"keep it respectful pls"],[/\bvery\b/g,"so"],[/I’d like you to respect that/g,"pls respect that"]];
+function V(s){G.forEach(function(r){s=s.replace(r[0],r[1])});
+ if($("txt").checked){s=s.replace(/\.\s*$/,"").replace(/(^|[.!?]\s+)([A-Z])/g,function(m,a,b,o,str){var nx=str.charAt(o+m.length);return((b=="I"&&(nx==" "||nx=="’"||nx=="'"))||/[A-Z]/.test(nx))?m:a+b.toLowerCase()})}
+ return s}
+function fx(b){return(/[.!?]$/.test(b)||/[^\x00-\x7F]$/.test(b))?b:b+"."}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function chips(id,a){$(id).innerHTML="";a.forEach(function(s){var v=V(s),b=document.createElement("button");b.textContent=v;b.onclick=function(){copy(v,b)};$(id).appendChild(b)})}
+var EM={s:["🙂","😊","🤝","✌️"],f:["😭","💀","😏","👀","🫠"],d:["🥺","🫶","💭","🤍"],c:["🫂","🤍","🫶"],b:["🙅","😅","🚫"]};
+function emo(i,e){if(/emoji/.test(e[0]))return"";var k=NS[e[0]]?"b":SR[e[0]]?"c":"sfd".charAt(i),a=EM[k];return" "+a[(n+i)%a.length]}
+var FU=["what’s the best thing that happened to you today?","what are you listening to rn?","ok random but what’s your most unhinged hot take?","what’s your comfort show?","if you could teleport anywhere rn where would you go?","what song is stuck in your head?","what’s your aura level today, -500 or +500?","what’s something you’re lowkey obsessed with lately?"];
+function thread(t){var p=$("prev").value.trim();return p?'<div class="th"><p><b>You:</b> '+esc(p)+'</p><p><b>Them:</b> '+esc(t)+'</p></div>':""}
+function nm(t){var p=$("prev").value.trim(),w=t.split(/\s+/).length,x="Keep it going:";
+ if(p){if(/\?\s*$/.test(p)&&w<4)x="They gave a short answer. Don’t interrogate. Share something about you, then ask one fun question.";else if(w>=12)x="They gave you a lot. React to one detail first (“wait, tell me more about…”) before changing the topic.";else x="Match their energy, then hand the chat back with a question."}
+ return'<p class="tag">Your next move</p><div class="r"><div>'+x+'<br><b>Try asking:</b> <span>'+esc(V(FU[n%FU.length]))+'</span></div><button class="cp">Copy</button></div>'}
+L.splice(9,0,
+["an emoji reply (laughing)",/^[\s😭💀😂🤣😹]+$/u,"😂 glad that landed lol","💀💀 I’m on a roll today","😭 you laughing is my fav thing ngl. what’s the funniest thing from your week?"],
+["an emoji reply (flirty)",/^[\s😏😉😘😍🥰😳🫣😋]+$/u,"😊 ok you’re cute, what’s up?","😏 what’s that look for 👀","🫣 ok I’m blushing now. can we talk for real tho?"],
+["an emoji reply (sad)",/^[\s😢🥲😞😔🥺💔😿]+$/u,"🥺 hey you ok? talk to me","🫂 come here. snacks + rant, your pick","🤍 you don’t have to explain. want to talk or want a distraction?"],
+["an emoji reply (hype)",/^[\s🔥💯🙌🎉✨🤩🥳]+$/u,"🔥 yesss what happened?","💯 ok we’re celebrating, where we going","✨ I love seeing you happy fr. tell me everything"],
+["an emoji reply (eyes)",/^[\s👀🤔🙄😐😶😒🤨]+$/u,"👀 what’s on your mind?","🤨 ok what did I do lol","😶 you’re quiet. all good?"],
+["an emoji reply (love)",/^[\s❤️🩷💕💖🫶🤍💜🖤🧡💛💚💙💗🥹]+$/u,"🫶 aww you’re the best","🥹 stop you’re gonna make me cry","🤍 that made my day fr, you matter to me too"],
+["an emoji reply (thumbs)",/^[\s👍👌🙂😊👏🫡]+$/u,"👍 bet","🫡 roger that","🙂 you seem chill today. what’s the plan?"],
+["an emoji reply (tired)",/^[\s😴🥱😪]+$/u,"😴 rest up, talk later?","🥱 same, battery at 2%","😪 long day? tell me about it if you want"],
+["an emoji reply (mad)",/^[\s😡😤🤬😠👿]+$/u,"😬 uh oh, what happened?","😤 who do I need to fight (verbally)","🫂 I’m listening. vent first, fix later"],
+["an emoji reply",/^[\s\p{Extended_Pictographic}\uFE0F]+$/u,"👀 ok go on","😭 explain pls","🫶 ok I’ll take that as a good sign, what’s up?"],
+["a meme or trend",/meme|brainrot|six ?seven|\b6.?7\b|\baura\b|skibidi|rizz|chill guy|labubu|nihilist penguin|tung tung|ai cats?|tiktok|reel|viral|trending/i,"lol I saw that everywhere. what’s your fav meme rn?|ok that one’s actually funny, send more","bro the internet is not okay right now 😭 what’s the 6-7 of your week?|this timeline is cooked, I love it","memes are lowkey how we talk to each other now. which one reminds you of us?"],
+["an artist or song",/arctic monkeys|neighbou?rhood|bad bunny|drake|taylor swift|weeknd|\bbts\b|ariana|\bdjo\b|sombr|dominic fike|tame impala|billie|sabrina|olivia|chappell|laufey|lana del|kendrick|travis scott|\bsza\b|tyler,? the|playboi|radiohead|mac demarco|artist|album|concert|spotify|playlist/i,"ooh good taste. what’s your top song by them rn?|wait same, what’s your most played this year?","ok that’s a W. defend your fav track in one sentence|I need your wrapped rn, no judging (ok maybe a little)","some songs just hit different at 2am. which one’s yours? 🎧|that artist soundtracks a whole era for me. what era does it remind you of?"]);
+var MS=["ok be honest, do you actually get the 6-7 meme or are we both pretending 😭","what’s your aura level today, -500 or +500?","rate the “great meme reset”: bringing back big chungus, yes or no?","which brainrot meme lives rent free in your head rn?","the nihilist penguin is me on mondays. what’s yours?","AI dancing cats: cute or cursed?","arctic monkeys: AM or Tranquility Base? choose wisely","late night playlist check: mine’s the neighbourhood + tame impala. yours?","djo’s “End of Beginning” was the most streamed song this year. is it in your wrapped?","bad bunny topped spotify wrapped again. you a fan?","chappell roan or sabrina carpenter, pick one"];
+var SL=["rizz: charm, how good you are at talking to people you like","aura: your cool factor. +aura good, -aura bad","cooked: in trouble or done for","locked in: fully focused","crash out: lose your cool and spiral","delulu: delusional but hopeful","the ick: a sudden turn-off","mid: just average","ate: did amazing","no cap: no lie (🧢 = cap, a lie)","lowkey / highkey: kinda / really","W / L: win / loss","goated: greatest of all time","pookie: sweet nickname for someone you like","rent free: stuck in your head","6-7 (six seven): a meme with no real meaning, that’s the joke","situationship: more than friends, not official","touch grass: go outside, log off","it’s giving: it has the vibe of","bet: ok, deal","fr / ngl / tbh: for real / not gonna lie / to be honest"];
+var EG=["💀 / 😭 = that’s so funny I’m dead (not actually sad)","🥺 = soft, pleading, sweet","🫶 = love and support","😏 = smirk, flirty or “I know something”","👀 = I noticed, I’m interested","🫣 = shy, peeking, blushing","😉 = light flirt, playful","🥹 = touched, almost crying happy","🙄 = annoyed","🤭 = oops, giggle","🧢 = cap, you’re lying","🤡 = I messed up, clown moment","🔥 = hype, looking good","✨ = sparkle, main character energy","🫡 = got it, respect","Flirty is fine. Skip sexual emojis, they come off cringe and can get you blocked."];
+var PB=[["How to back your crush (be there for them)",["reply to their stories with something real, not just 🔥","remember small stuff (coffee order, exam day, fav song) and ask how it went","hype them up publicly, support them privately","listen first. “that sounds rough, wanna vent or wanna distract?”","be consistent, not clingy. one good text beats five"]],["How to impress someone",["be curious: ask follow-ups instead of waiting for your turn","have a thing: a playlist, hobby or niche you’re kinda obsessed with","joke at your own expense, never theirs","confidence is calm, not loud: short replies, no begging for a response","be real. say what you actually think, drop the try-hard act"]],["Talk confidently to people younger than you",["treat them as an equal. don’t talk down or flex","keep it friend-level: encourage, don’t lecture","use slang lightly. forced slang is a vibe killer","if they’re under 18 and you’re 18+, keep it friends-only","be the kind, chill example, no pressure"]],["Slang cheat sheet",SL],["Emoji guide",EG]];
+(function(){var h="";PB.forEach(function(p){h+="<details><summary>"+p[0]+"</summary><ul>"+p[1].map(function(x){return"<li>"+x+"</li>"}).join("")+"</ul></details>"});$("pb").innerHTML=h})();
+var NS={"a request for photos":1,"a location question":1,"an inappropriate request":1,"a personal-info question":1,"a relationship-status question":1,"a money question":1,"politics or religion":1,"a question about your past":1,"a family question":1};
+var OS={"a hangout invite":1,"a request for photos":1,"a money question":1,"a personal-info question":1,"a location question":1,"a call request":1};
+var SK=["I’d rather not get into that. What else is going on with you?","That’s a bit personal for me. Let’s talk about something lighter.","Let’s save that for when we know each other better.","I’m not comfortable talking about that, but thanks for asking.","Ha, nice try. Different topic: what’s your favorite place to eat?","I’d rather keep that private. Seen anything good lately?","Let’s pause that one. Tell me about your weekend.","I appreciate the curiosity, but I’ll pass on that one."];
+var A={o:["I’d love your take tbh.","you’ve got more experience so go easy on me 😭","your advice actually hits."],y:["no pressure, take your time.","keep up lol, you got this.","I’m here if you wanna talk it out."]};
+var SR={"feeling down":1,"a long day":1,"an apology":1};
+for(var k in RL){var op=document.createElement("option");op.value=k;op.textContent=RL[k][0];$("rel").appendChild(op)}
+$("rel").insertBefore($("rel").lastChild,$("rel").firstChild);$("rel").value="first";(function(){var t=0;L.forEach(function(e){for(var j=2;j<e.length;j++)t+=e[j].split("|").length});t*=Object.keys(RL).length*9;$("scn").textContent=L.length-1;$("rn").textContent=Object.keys(RL).length;$("cnt").textContent=(Math.floor(t/1000)*1000).toLocaleString()+"+"})();
+function add(i,e){if(NS[e[0]]||/emoji/.test(e[0]))return"";var R_=RL[$("rel").value],a=$("age").value,sr=SR[e[0]],pl=sr?R_[4]:R_[1+i],x=" "+pl[(n+i)%3];if(a!="s")x+=" "+A[a][sr?0:i];if(i==0&&!sr)x+=" "+CH[$("ch").value][n%3];return x}
+function copy(t,b){var o=b.textContent,d=function(){b.textContent="Copied";setTimeout(function(){b.textContent=o},1200)};
+ try{navigator.clipboard.writeText(t).then(d,d)}catch(e){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(x){}a.remove();d()}}
+function find(t){for(var i=0;i<L.length;i++)if(L[i][1].test(t))return L[i];return L[L.length-1]}
+function pick(s){var a=s.split("|");return a[n%a.length]}
+function render(){var t=$("in").value.trim();if(!t){$("in").focus();return}
+ var e=find(t),o=(g=="m"||e.length<8?2:5),labels=["Chill","Playful","Real talk"],cls=["","fun","deep"],h=thread(t)+'<p class="tag">Sounds like '+e[0]+'</p>';
+ for(var i=0;i<3;i++){var r=V(fx(pick(e[o+i]))+add(i,e))+emo(i,e);h+='<div class="r '+cls[i]+'"><div><b>'+labels[i]+'</b><span>'+r.replace(/</g,"&lt;")+'</span></div><button class="cp">Copy</button></div>'}
+ h+=nm(t);if($("ch").value=="o"&&OS[e[0]])h+='<p class="note">Only know them online? Don’t send money, photos or your address until you truly know them, and meet in public with a friend informed.</p>';if(RM[$("rel").value]&&$("age").value!="s")h+='<p class="note">Heads up: if one of you is under 18 and the other is 18 or older, keep it friends-only.</p>';h+='<button class="more" id="more">Show other options</button>';$("out").innerHTML=h;
+ [].forEach.call(document.querySelectorAll(".cp"),function(b){b.onclick=function(){copy(b.parentNode.querySelector("span").textContent,b)}});
+ $("more").onclick=function(){n++;render()}}
+function setG(x){g=x;n=0;$("bm").setAttribute("aria-pressed",x=="m");$("bf").setAttribute("aria-pressed",x=="f");
+ chips("starters",RL[$("rel").value][5].concat(CHS[$("ch").value],S[x]));chips("ms",MS);chips("skip",SK);
+ $("tips").innerHTML=[RL[$("rel").value][6],CHT[$("ch").value]].concat(T[x]).map(function(s){return"<li>"+s+"</li>"}).join("");if($("in").value.trim())render()}
+$("bm").onclick=function(){setG("m")};$("bf").onclick=function(){setG("f")};
+$("go").onclick=function(){n=0;render()};$("rel").onchange=function(){setG(g)};$("age").onchange=function(){n=0;if($("in").value.trim())render()};$("ch").onchange=function(){setG(g)};$("txt").onchange=function(){setG(g)};setG("m");
+</script>
+</body>
+</html>
